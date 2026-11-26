@@ -1,0 +1,142 @@
+{
+	"info": {
+		"_postman_id": "98765432-10ab-cdef-1234-567890abcdef",
+		"name": "Módulo Control Insumos y Costos (REST + SOAP + Roles)",
+		"schema": "https://schema.getpostman.com/json/collection/v2.1.0/collection.json"
+	},
+	"item": [
+		{
+			"name": "1. Autenticación por Perfil (Logins)",
+			"item": [
+				{
+					"name": "Login - Administrador",
+					"event": [{"listen": "test", "script": {"exec": ["var j = pm.response.json(); if(j.access_token){ pm.collectionVariables.set(\"token_actual\", j.access_token); }"], "type": "text/javascript"}}],
+					"request": {
+						"method": "POST",
+						"header": [{"key": "Accept", "value": "application/json"}],
+						"body": {"mode": "raw", "raw": "{\n    \"email\": \"administrador@empresa.com\",\n    \"password\": \"12345678\"\n}", "options": {"raw": {"language": "json"}}},
+						"url": {"raw": "http://127.0.0.1:8000/api/login", "protocol": "http", "host": ["127", "0", "0", "1"], "port": "8000", "path": ["api", "login"]}
+					}
+				},
+				{
+					"name": "Login - Técnico",
+					"event": [{"listen": "test", "script": {"exec": ["var j = pm.response.json(); if(j.access_token){ pm.collectionVariables.set(\"token_actual\", j.access_token); }"], "type": "text/javascript"}}],
+					"request": {
+						"method": "POST",
+						"header": [{"key": "Accept", "value": "application/json"}],
+						"body": {"mode": "raw", "raw": "{\n    \"email\": \"tecnico@empresa.com\",\n    \"password\": \"12345678\"\n}", "options": {"raw": {"language": "json"}}},
+						"url": {"raw": "http://127.0.0.1:8000/api/login", "protocol": "http", "host": ["127", "0", "0", "1"], "port": "8000", "path": ["api", "login"]}
+					}
+				},
+				{
+					"name": "Login - Analista Financiero",
+					"event": [{"listen": "test", "script": {"exec": ["var j = pm.response.json(); if(j.access_token){ pm.collectionVariables.set(\"token_actual\", j.access_token); }"], "type": "text/javascript"}}],
+					"request": {
+						"method": "POST",
+						"header": [{"key": "Accept", "value": "application/json"}],
+						"body": {"mode": "raw", "raw": "{\n    \"email\": \"analista_financiero@empresa.com\",\n    \"password\": \"12345678\"\n}", "options": {"raw": {"language": "json"}}},
+						"url": {"raw": "http://127.0.0.1:8000/api/login", "protocol": "http", "host": ["127", "0", "0", "1"], "port": "8000", "path": ["api", "login"]}
+					}
+				},
+				{
+					"name": "Login - Supervisor de Mantenimiento",
+					"event": [{"listen": "test", "script": {"exec": ["var j = pm.response.json(); if(j.access_token){ pm.collectionVariables.set(\"token_actual\", j.access_token); }"], "type": "text/javascript"}}],
+					"request": {
+						"method": "POST",
+						"header": [{"key": "Accept", "value": "application/json"}],
+						"body": {"mode": "raw", "raw": "{\n    \"email\": \"supervisor_mantenimiento@empresa.com\",\n    \"password\": \"12345678\"\n}", "options": {"raw": {"language": "json"}}},
+						"url": {"raw": "http://127.0.0.1:8000/api/login", "protocol": "http", "host": ["127", "0", "0", "1"], "port": "8000", "path": ["api", "login"]}
+					}
+				}
+			]
+		},
+		{
+			"name": "2. Flujo Completo Exitoso (4 Endpoints)",
+			"item": [
+				{
+					"name": "1. POST /api/insumos (Registrar Repuesto - 201)",
+					"request": {
+						"auth": {"type": "bearer", "bearer": [{"key": "token", "value": "{{token_actual}}", "type": "string"}]},
+						"method": "POST",
+						"header": [{"key": "Accept", "value": "application/json"}],
+						"body": {"mode": "raw", "raw": "{\n    \"id_mantenimiento\": 1,\n    \"documento_tecnico\": \"1004567890\",\n    \"descripcion\": \"Cambio de disco duro NVMe 1TB\",\n    \"costo\": 380000\n}", "options": {"raw": {"language": "json"}}},
+						"url": {"raw": "http://127.0.0.1:8000/api/insumos", "protocol": "http", "host": ["127", "0", "0", "1"], "port": "8000", "path": ["api", "insumos"]}
+					}
+				},
+				{
+					"name": "2. GET /api/insumos/mantenimiento/1 (Reporte + Composición SOAP - 200)",
+					"request": {
+						"auth": {"type": "bearer", "bearer": [{"key": "token", "value": "{{token_actual}}", "type": "string"}]},
+						"method": "GET",
+						"header": [{"key": "Accept", "value": "application/json"}],
+						"url": {"raw": "http://127.0.0.1:8000/api/insumos/mantenimiento/1", "protocol": "http", "host": ["127", "0", "0", "1"], "port": "8000", "path": ["api", "insumos", "mantenimiento", "1"]}
+					}
+				},
+				{
+					"name": "3. GET /api/autorizacion-cierre/1 (Antes de pagar: false)",
+					"request": {
+						"auth": {"type": "bearer", "bearer": [{"key": "token", "value": "{{token_actual}}", "type": "string"}]},
+						"method": "GET",
+						"header": [{"key": "Accept", "value": "application/json"}],
+						"url": {"raw": "http://127.0.0.1:8000/api/autorizacion-cierre/1", "protocol": "http", "host": ["127", "0", "0", "1"], "port": "8000", "path": ["api", "autorizacion-cierre", "1"]}
+					}
+				},
+				{
+					"name": "4. POST /api/insumos/1/pagar (Aprobar y Saldar - 200)",
+					"request": {
+						"auth": {"type": "bearer", "bearer": [{"key": "token", "value": "{{token_actual}}", "type": "string"}]},
+						"method": "POST",
+						"header": [{"key": "Accept", "value": "application/json"}],
+						"body": {"mode": "raw", "raw": "{\n    \"metodo_pago\": \"Facturado a cliente\"\n}", "options": {"raw": {"language": "json"}}},
+						"url": {"raw": "http://127.0.0.1:8000/api/insumos/1/pagar", "protocol": "http", "host": ["127", "0", "0", "1"], "port": "8000", "path": ["api", "insumos", "1", "pagar"]}
+					}
+				},
+				{
+					"name": "5. GET /api/autorizacion-cierre/1 (Después de pagar: true)",
+					"request": {
+						"auth": {"type": "bearer", "bearer": [{"key": "token", "value": "{{token_actual}}", "type": "string"}]},
+						"method": "GET",
+						"header": [{"key": "Accept", "value": "application/json"}],
+						"url": {"raw": "http://127.0.0.1:8000/api/autorizacion-cierre/1", "protocol": "http", "host": ["127", "0", "0", "1"], "port": "8000", "path": ["api", "autorizacion-cierre", "1"]}
+					}
+				}
+			]
+		},
+		{
+			"name": "3. Escenarios de Validación Fallida (SOAP 404/400 y Seguridad 401/403)",
+			"item": [
+				{
+					"name": "Fallo SOAP - Mantenimiento Inexistente (404 Not Found)",
+					"request": {
+						"auth": {"type": "bearer", "bearer": [{"key": "token", "value": "{{token_actual}}", "type": "string"}]},
+						"method": "POST",
+						"header": [{"key": "Accept", "value": "application/json"}],
+						"body": {"mode": "raw", "raw": "{\n    \"id_mantenimiento\": 999,\n    \"documento_tecnico\": \"1004567890\",\n    \"descripcion\": \"Filtro de aire\",\n    \"costo\": 50000\n}", "options": {"raw": {"language": "json"}}},
+						"url": {"raw": "http://127.0.0.1:8000/api/insumos", "protocol": "http", "host": ["127", "0", "0", "1"], "port": "8000", "path": ["api", "insumos"]}
+					}
+				},
+				{
+					"name": "Fallo SOAP - Mantenimiento Finalizado o Técnico No Coincide (400 Bad Request)",
+					"request": {
+						"auth": {"type": "bearer", "bearer": [{"key": "token", "value": "{{token_actual}}", "type": "string"}]},
+						"method": "POST",
+						"header": [{"key": "Accept", "value": "application/json"}],
+						"body": {"mode": "raw", "raw": "{\n    \"id_mantenimiento\": 3,\n    \"documento_tecnico\": \"1088234567\",\n    \"descripcion\": \"Lubricante industrial\",\n    \"costo\": 45000\n}", "options": {"raw": {"language": "json"}}},
+						"url": {"raw": "http://127.0.0.1:8000/api/insumos", "protocol": "http", "host": ["127", "0", "0", "1"], "port": "8000", "path": ["api", "insumos"]}
+					}
+				},
+				{
+					"name": "Fallo Seguridad - Petición Sin Token (401 Unauthorized)",
+					"request": {
+						"method": "GET",
+						"header": [{"key": "Accept", "value": "application/json"}],
+						"url": {"raw": "http://127.0.0.1:8000/api/insumos/mantenimiento/1", "protocol": "http", "host": ["127", "0", "0", "1"], "port": "8000", "path": ["api", "insumos", "mantenimiento", "1"]}
+					}
+				}
+			]
+		}
+	],
+	"variable": [
+		{"key": "token_actual", "value": ""}
+	]
+}
